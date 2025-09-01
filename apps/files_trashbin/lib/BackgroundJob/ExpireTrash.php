@@ -21,7 +21,7 @@ use Psr\Log\LoggerInterface;
 
 class ExpireTrash extends TimedJob {
 	private const THIRTY_MINUTES = 30 * 60;
-	private const BATCH_SIZE = 10;
+	private const USER_BATCH_SIZE = 10;
 
 	public function __construct(
 		private IAppConfig $appConfig,
@@ -51,9 +51,9 @@ class ExpireTrash extends TimedJob {
 		do {
 			$this->appConfig->clearCache();
 			$offset = $this->appConfig->getValueInt('files_trashbin', 'background_job_expire_trash_offset', 0);
-			$this->appConfig->setValueInt('files_trashbin', 'background_job_expire_trash_offset', $offset + self::BATCH_SIZE);
+			$this->appConfig->setValueInt('files_trashbin', 'background_job_expire_trash_offset', $offset + self::USER_BATCH_SIZE);
 
-			$users = $this->userManager->getSeenUsers($offset, self::BATCH_SIZE);
+			$users = $this->userManager->getSeenUsers($offset, self::USER_BATCH_SIZE);
 			$count = 0;
 
 			foreach ($users as $user) {
@@ -72,9 +72,9 @@ class ExpireTrash extends TimedJob {
 				}
 			}
 
-		} while (time() < $stopTime && $count === self::BATCH_SIZE);
+		} while (time() < $stopTime && $count === self::USER_BATCH_SIZE);
 
-		if ($count < self::BATCH_SIZE) {
+		if ($count < self::USER_BATCH_SIZE) {
 			$this->appConfig->setValueInt('files_trashbin', 'background_job_expire_trash_offset', 0);
 		}
 	}
