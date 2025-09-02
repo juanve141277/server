@@ -17,7 +17,9 @@ use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
 use OCP\SystemTag\MapperEvent;
+use OCP\SystemTag\TagAssignedEvent;
 use OCP\SystemTag\TagNotFoundException;
+use OCP\SystemTag\TagUnassignedEvent;
 
 class SystemTagObjectMapper implements ISystemTagObjectMapper {
 	public const RELATION_TABLE = 'systemtag_object_mapping';
@@ -169,6 +171,7 @@ class SystemTagObjectMapper implements ISystemTagObjectMapper {
 			$objId,
 			$tagsAssigned
 		));
+		$this->dispatcher->dispatchTyped(new TagAssignedEvent($objectType, $objId, $tagsAssigned));
 	}
 
 	/**
@@ -199,6 +202,7 @@ class SystemTagObjectMapper implements ISystemTagObjectMapper {
 			$objId,
 			$tagIds
 		));
+		$this->dispatcher->dispatchTyped(new TagUnassignedEvent($objectType, $objId, $tagIds));
 	}
 
 	/**
@@ -303,6 +307,7 @@ class SystemTagObjectMapper implements ISystemTagObjectMapper {
 				(string)$objectId,
 				[(int)$tagId]
 			));
+			$this->dispatcher->dispatchTyped(new TagUnassignedEvent($objectType, (string)$objectId, [(int)$tagId]));
 		}
 
 		if (empty($objectIds)) {
@@ -334,6 +339,7 @@ class SystemTagObjectMapper implements ISystemTagObjectMapper {
 				(string)$objectId,
 				[(int)$tagId]
 			));
+			$this->dispatcher->dispatchTyped(new TagAssignedEvent($objectType, (string)$objectId, [(int)$tagId]));
 		}
 
 		// Dispatch unassign events for removed object ids
@@ -344,6 +350,7 @@ class SystemTagObjectMapper implements ISystemTagObjectMapper {
 				(string)$objectId,
 				[(int)$tagId]
 			));
+			$this->dispatcher->dispatchTyped(new TagUnassignedEvent($objectType, (string)$objectId, [(int)$tagId]));
 		}
 	}
 
